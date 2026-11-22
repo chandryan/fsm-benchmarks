@@ -2,35 +2,29 @@
 
 #include "common.hpp"
 
-#include <boost/msm2/front/composite_state.hpp>
-#include <boost/msm2/front/rows.hpp>
-#include <boost/msm2/front/states.hpp>
+#include <boost/msm2.hpp>
 
-namespace front = boost::msm2::front;
-// Declared here so the alias is valid; the back-end headers (included by the
-// benchmark translation units) populate it.
-namespace boost::msm2::back {}
-namespace back = boost::msm2::back;
+namespace msm2 = boost::msm2;
 
-#define TRANSITION_ROW(N) front::row<state_tpl<N>, state_transition_event<N>, state_tpl<(N + 1) % 25>, state_transition_action<N>, guard<N>>
-#define INTERNAL_TRANSITION_ROW(N) front::row<state_tpl<N>, internal_transition_event, front::none, internal_transition_action<N>>
+#define TRANSITION_ROW(N) msm2::row<state_tpl<N>, state_transition_event<N>, state_tpl<(N + 1) % 25>, state_transition_action<N>, guard<N>>
+#define INTERNAL_TRANSITION_ROW(N) msm2::row<state_tpl<N>, internal_transition_event, msm2::none, internal_transition_action<N>>
 
 struct starting {};
 
 template<int Index, size_t Offset = 0>
-struct state_tpl: front::state
+struct state_tpl: msm2::state
 {
-    template <typename Fsm>
-    void on_entry(Fsm&, const starting&)
+    template <typename Handle>
+    void on_entry(Handle&, const starting&)
     {
     }
 
-    template <typename Fsm, typename Event>
-    void on_entry(Fsm& fsm, const Event& event)
+    template <typename Handle, typename Event>
+    void on_entry(Handle& handle, const Event& event)
     {
         if constexpr ((Index < 20) && (Index % 2 == 0))
         {
-            fsm->entry_action_counter += event.two / 2;
+            handle->entry_action_counter += event.two / 2;
         }
     }
 };
@@ -38,13 +32,13 @@ struct state_tpl: front::state
 template<int Index>
 struct state_transition_action
 {
-    template<class Event, class Fsm, class SourceState, class TargetState>
-    void operator()(const Event& evt, Fsm& fsm, SourceState&, TargetState&)
+    template<class Handle, class Event, class SourceState, class TargetState>
+    void operator()(Handle& handle, const Event& evt, SourceState&, TargetState&)
     {
-        fsm->transition_counter += evt.two / 2;
+        handle->transition_counter += evt.two / 2;
         if constexpr ((Index % 5) == 0)
         {
-            fsm.enqueue_event(internal_transition_event{true});
+            handle.enqueue_event(internal_transition_event{true});
         }
     }
 };
@@ -52,16 +46,16 @@ struct state_transition_action
 template<int Index>
 struct internal_transition_action
 {
-    template<class Event, class Fsm, class SourceState, class TargetState>
-    void operator()(const Event& evt, Fsm& sm, SourceState&, TargetState&)
+    template<class Handle, class Event, class SourceState, class TargetState>
+    void operator()(Handle& handle, const Event& evt, SourceState&, TargetState&)
     {
         if (evt.enqueued)
         {
-            sm->enqueued_internal_transition_counter += evt.two / 2;
+            handle->enqueued_internal_transition_counter += evt.two / 2;
         }
         else
         {
-            sm->internal_transition_counter += evt.two / 2;
+            handle->internal_transition_counter += evt.two / 2;
         }
     }
 };
@@ -69,8 +63,8 @@ struct internal_transition_action
 template<int Index>
 struct guard
 {
-    template<class Event, class Fsm, class SourceState, class TargetState>
-    bool operator()(const Event& evt, Fsm& sm, SourceState&, TargetState&)
+    template<class Handle, class Event, class SourceState, class TargetState>
+    bool operator()(Handle& handle, const Event& evt, SourceState&, TargetState&)
     {
         return evt.two >= 0;
     }

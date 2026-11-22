@@ -1,11 +1,11 @@
 #include "msm2_common.hpp"
 #include "large_hierarchical_common.hpp"
 
-#define TRANSITION_ROW_WITH_OFFSET(N) front::row<state_tpl<N, Offset>, state_transition_event<N + Offset>, state_tpl<(N + 1) % 25, Offset>, state_transition_action<N + Offset>, guard<N + Offset>>
-#define INTERNAL_TRANSITION_ROW_WITH_OFFSET(N) front::row<state_tpl<N, Offset>, internal_transition_event, front::none, internal_transition_action<N + Offset>>
+#define TRANSITION_ROW_WITH_OFFSET(N) msm2::row<state_tpl<N, Offset>, state_transition_event<N + Offset>, state_tpl<(N + 1) % 25, Offset>, state_transition_action<N + Offset>, guard<N + Offset>>
+#define INTERNAL_TRANSITION_ROW_WITH_OFFSET(N) msm2::row<state_tpl<N, Offset>, internal_transition_event, msm2::none, internal_transition_action<N + Offset>>
 
 template<size_t Offset = 0, typename SubFsm = void>
-struct Composite: public front::composite_state
+struct Composite: public msm2::composite_state
 {
     using initial_state = state_tpl<0, Offset>;
     using sub_fsm = SubFsm;
@@ -19,8 +19,8 @@ struct Composite: public front::composite_state
         INTERNAL_TRANSITION_ROW_WITH_OFFSET(N)
         FOR_RANGE_25
 #undef X
-    , front::row<state_tpl<0, Offset>, enter_sub_fsm_event, sub_fsm, front::none, front::none>
-    , front::row<sub_fsm, exit_sub_fsm_event, state_tpl<0, Offset>, front::none, front::none>
+    , msm2::row<state_tpl<0, Offset>, enter_sub_fsm_event, sub_fsm, msm2::none, msm2::none>
+    , msm2::row<sub_fsm, exit_sub_fsm_event, state_tpl<0, Offset>, msm2::none, msm2::none>
     >;
 
     int transition_counter = 0;
@@ -31,7 +31,7 @@ struct Composite: public front::composite_state
 };
 
 template<size_t Offset>
-struct Composite<Offset, void>: public front::composite_state
+struct Composite<Offset, void>: public msm2::composite_state
 {
     using initial_state = state_tpl<0, Offset>;
 

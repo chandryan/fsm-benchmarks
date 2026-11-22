@@ -1,11 +1,11 @@
 #define TRANSITION_TABLE_TYPE boost::mp11::mp_list
 
 #include <boost/mp11.hpp>
-#include "msm.hpp"
+#include "msm2.hpp"
 #include "large_common.hpp"
-#include <boost/msm2/back/state_machine.hpp>
+#include <boost/msm2/state_machine.hpp>
 
-using fsm = back::state_machine<fsm_>;
+using fsm = msm2::state_machine<fsm_>;
 
 int test()
 {

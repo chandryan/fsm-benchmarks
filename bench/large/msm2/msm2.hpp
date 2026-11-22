@@ -1,6 +1,6 @@
 #include "msm2_common.hpp"
 
-struct fsm_: public front::composite_state
+struct fsm_: public msm2::composite_state
 {
     using initial_state = state_tpl<0>;
 

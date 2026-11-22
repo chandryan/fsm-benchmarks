@@ -120,7 +120,7 @@ System used for running the benchmarks:
 | back_favor_compile_time     | 37                 | 1747             | 974              | 263
 | backmp11                    | 5                  | 360              | 57               | 0.9
 | backmp11_favor_compile_time | 3                  | 266              | 96               | 7.5
-| msm2                        | 4                  | 308              | 57               | 0.9
+| msm2                        | 4                  | 308              | 50               | 0.9
 | msm2_favor_compile_time     | 3                  | 219              | 96               | 7.5
-| sml                         | 13                 | 613              | 431              | 2.7
+| sml                         | 12                 | 591              | 431              | 1.6
 |=======================================================================================================
